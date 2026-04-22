@@ -1,0 +1,138 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+input AddPaymentMethodInput {
+  last4: String
+  paymentMethodId: String
+  provider: String
+  type: PaymentMethodType!
+  userId: String
+}
+
+input CancelOrderInput {
+  orderId: String!
+}
+
+input CheckoutOrderInput {
+  orderId: String!
+  paymentMethodId: String
+}
+
+enum Country {
+  INDIA
+  USA
+}
+
+input CreateOrderInput {
+  items: [CreateOrderItemInput!]!
+  restaurantId: String!
+}
+
+input CreateOrderItemInput {
+  menuId: String!
+  quantity: Int!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type Menu {
+  createdAt: DateTime!
+  id: ID!
+  name: String!
+  price: Float!
+  restaurant: Restaurant!
+  restaurantId: String!
+  updatedAt: DateTime!
+}
+
+type Mutation {
+  """Create or update a payment method. Restricted to ADMIN users only."""
+  addPaymentMethod(input: AddPaymentMethodInput!): PaymentMethod!
+
+  """Cancel a created order. Restricted to ADMIN and MANAGER users."""
+  cancelOrder(input: CancelOrderInput!): Order!
+
+  """Pay for an order. Restricted to ADMIN and MANAGER users."""
+  checkoutOrder(input: CheckoutOrderInput!): Order!
+
+  """Create a new order scoped to the authenticated user country."""
+  createOrder(input: CreateOrderInput!): Order!
+}
+
+type Order {
+  createdAt: DateTime!
+  id: ID!
+  items: [OrderItem!]!
+  restaurant: Restaurant!
+  restaurantId: String!
+  status: OrderStatus!
+  total: Float!
+  updatedAt: DateTime!
+  user: User!
+  userId: String!
+}
+
+type OrderItem {
+  id: ID!
+  menu: Menu!
+  quantity: Int!
+  unitPrice: Float!
+}
+
+enum OrderStatus {
+  CANCELLED
+  CREATED
+  PAID
+}
+
+type PaymentMethod {
+  createdAt: DateTime!
+  id: ID!
+  last4: String
+  provider: String
+  type: PaymentMethodType!
+  updatedAt: DateTime!
+  userId: String!
+}
+
+enum PaymentMethodType {
+  BANK_ACCOUNT
+  CARD
+  CASH
+  UPI
+}
+
+type Query {
+  """Return menus limited to the authenticated user country."""
+  getMenus(restaurantId: String): [Menu!]!
+
+  """Return restaurants visible within the authenticated user country."""
+  getRestaurants: [Restaurant!]!
+}
+
+type Restaurant {
+  country: Country!
+  createdAt: DateTime!
+  id: ID!
+  name: String!
+  updatedAt: DateTime!
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  MEMBER
+}
+
+type User {
+  country: Country!
+  createdAt: DateTime!
+  id: ID!
+  name: String!
+  role: Role!
+  updatedAt: DateTime!
+}
